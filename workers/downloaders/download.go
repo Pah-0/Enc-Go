@@ -171,10 +171,10 @@ func (dl *Downloader) CleanDownload() {
 }
 
 func (dl *Downloader) GenButtons() tg.ReplyMarkupClass {
-	buttonRows := []tg.KeyboardButtonRow{}
+	buttonRows := []tg.KeyboardInlineButtonRow{}
 	if dl.DlInfo {
-		buttonRows = []tg.KeyboardButtonRow{
-			markup.Row(
+		buttonRows = []tg.KeyboardInlineButtonRow{
+			markup.InlineButtonRow(
 				markup.Callback(
 					"ℹ️",
 					[]byte(CallbackDataI),
@@ -184,7 +184,7 @@ func (dl *Downloader) GenButtons() tg.ReplyMarkupClass {
 	}
 	buttonRows = append(
 		buttonRows,
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				random.Enmoji()+" Cancel Download",
 				[]byte(CallbackData),
@@ -206,13 +206,13 @@ func (dl *Downloader) initLMsg() {
 
 func (dl *Downloader) genLButtons() tg.ReplyMarkupClass {
 	return markup.InlineKeyboard(
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"ℹ️",
 				[]byte(CallbackDataM),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				random.Enmoji()+" CANCEL DOWNLOAD",
 				[]byte(CallbackData),

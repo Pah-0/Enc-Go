@@ -38,10 +38,10 @@ func TestReleaseAssetName(t *testing.T) {
 
 func TestParseRepo(t *testing.T) {
 	for in, want := range map[string]string{
-		"Nubuki-all/Enc-Go":                        "Nubuki-all/Enc-Go",
-		"https://github.com/Nubuki-all/Enc-Go":     "Nubuki-all/Enc-Go",
-		"https://github.com/Nubuki-all/Enc-Go.git": "Nubuki-all/Enc-Go",
-		" github.com/a/b/ ":                        "a/b",
+		"pah-0/Enc-Go":                        "pah-0/Enc-Go",
+		"https://github.com/pah-0/Enc-Go":     "pah-0/Enc-Go",
+		"https://github.com/pah-0/Enc-Go.git": "pah-0/Enc-Go",
+		" github.com/a/b/ ":                   "a/b",
 	} {
 		if got, err := parseRepo(in); err != nil || got != want {
 			t.Errorf("parseRepo(%q) = %q, %v; want %q", in, got, err, want)

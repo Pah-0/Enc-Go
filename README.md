@@ -1,6 +1,6 @@
 # [ENC-Go]
 
-[![Checks](https://github.com/Nubuki-all/Enc-Go/actions/workflows/GoLint.yml/badge.svg?branch=main)](https://github.com/Nubuki-all/Enc-Go/actions/workflows/GoLint.yml)
+[![Checks](https://github.com/pah-0/Enc-Go/actions/workflows/GoLint.yml/badge.svg?branch=main)](https://github.com/pah-0/Enc-Go/actions/workflows/GoLint.yml)
 
 A Telegram bot that downloads videos from Telegram, direct links, torrents, Mega, Google Drive and yt-dlp sites, encodes them with your own FFmpeg (or HandBrakeCLI) commands, and uploads the results back to Telegram, with anime-aware naming, captions and thumbnails.
 
@@ -45,7 +45,7 @@ __Still in beta…__
 
 ## Deployment
 
-> Coming from [Enc](https://github.com/Nubuki-all/Enc), the Python bot? Read the [migration guide](docs/MIGRATING_FROM_ENC.md) first: a few settings changed, and saved data doesn't carry over.
+> Coming from [Enc](https://github.com/pah-0/Enc), the Python bot? Read the [migration guide](docs/MIGRATING_FROM_ENC.md) first: a few settings changed, and saved data doesn't carry over.
 
 The bot reads its settings from a `.env` file in the directory it runs from (or from environment variables). Copy [.env.sample](.env.sample) to `.env` and fill in at least the compulsory variables below.
 
@@ -179,7 +179,7 @@ Variable | Default | Description
 `AUTO_RESTART_INTERVAL` | `24` | Restart the bot every this many hours; `0` disables
 `FORCE_RESTART_ON_RPC_FAILURE` | `false` | Restart the Telegram client when an upload loses its connection, instead of waiting for it to reconnect
 `ENABLE_PPROF` | `false` | Serve Go pprof profiles on `localhost:6060`
-`UPSTREAM_REPO` | `Nubuki-all/Enc-Go` | GitHub repo (`owner/repo` or URL) whose `latest` release `/update` installs
+`UPSTREAM_REPO` | `pah-0/Enc-Go` | GitHub repo (`owner/repo` or URL) whose `latest` release `/update` installs
 `UPSTREAM_TOKEN` | | GitHub token, needed by `/update` while `UPSTREAM_REPO` is private
 
 `COMPATIBILITY_MODE`, `EXTENDED_CAPTIONS`, `MI_IN_CAPTION`, `OVR`, `DYNO`, `ALWAYS_DEPLOY_LATEST`, `UPSTREAM_BRANCH`, `FLOOD_SLEEP_THRESHOLD` and `WORKERS` are read or listed but currently have no effect.
@@ -263,5 +263,5 @@ Command | Description
 
 ## Source
 
-- **[A fork of the original Enc, rewritten in Go](https://github.com/Nubuki-all/Enc)**
+- **[A fork of the original Enc, rewritten in Go](https://github.com/pah-0/Enc)**
 - **[A heavily modified fork of Danish CompressorQueue](https://github.com/1Danish-00/CompressorQueue)**

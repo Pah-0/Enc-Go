@@ -69,9 +69,8 @@ func (ul *Uploader) Start() error {
 	maxAttempts := 3
 	for i := range maxAttempts {
 		tgUl := NewTgUl(ul.FileName, ul.Caption, ul.ThumbPath, ul.ForceDocument, ul.Msg, ul.Reply, ul.TransferInfo)
-		if ul.Threads > 0 {
-			tgUl.threads = ul.Threads
-		}
+		// No per-upload thread count: Client.Uploader (gotd v0.167+) runs
+		// parts over its connection pool; ul.Threads was never set anywhere.
 		err := tgUl.Start()
 
 		if err == nil {
@@ -106,8 +105,8 @@ func (ul *Uploader) CleanUpload() {
 }
 
 func (ul *Uploader) GenButtons() tg.ReplyMarkupClass {
-	buttonRows := []tg.KeyboardButtonRow{
-		markup.Row(
+	buttonRows := []tg.KeyboardInlineButtonRow{
+		markup.InlineButtonRow(
 			markup.Callback(
 				random.Enmoji()+" Cancel Upload",
 				[]byte(CallbackData),

@@ -119,19 +119,19 @@ func ViewDlInfo(ctx *ext.Context, update *ext.Update, query *tele.CallbackQuery)
 	}
 	vidStat := parser.VideoInfo(filepath.Base(info.Path))
 	replyMarkup := markup.InlineKeyboard(
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"More…",
 				[]byte(downloaders.CallbackDataM),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"↩️",
 				[]byte(downloaders.CallbackDataB),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Cancel Download",
 				[]byte(downloaders.CallbackData),
@@ -165,13 +165,13 @@ func RevertView(ctx *ext.Context, update *ext.Update, query *tele.CallbackQuery)
 		return nil
 	}
 	replyMarkup := markup.InlineKeyboard(
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"ℹ️",
 				[]byte(downloaders.CallbackDataI),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Cancel Download",
 				[]byte(downloaders.CallbackData),

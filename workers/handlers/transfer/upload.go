@@ -191,8 +191,8 @@ func Upload(ctx *ext.Context, update *ext.Update, msg *tele.Message, args string
 
 	// ---- handle folder uploads ----
 	if utils.DirExists(file) {
-		buttonRows := []tg.KeyboardButtonRow{
-			markup.Row(
+		buttonRows := []tg.KeyboardInlineButtonRow{
+			markup.InlineButtonRow(
 				markup.Callback(
 					"Cancel",
 					[]byte("cancel_upload"),

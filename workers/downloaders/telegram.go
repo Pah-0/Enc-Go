@@ -10,7 +10,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gotd/td/telegram/downloader"
 	"github.com/gotd/td/tg"
 
 	"enc/config"
@@ -24,14 +23,11 @@ import (
 
 type TgDownload struct {
 	*types.TransferInfo
-	Location   tg.InputFileLocationClass
-	Size       int64
-	msg        *tele.Message
-	downloader *downloader.Downloader
-	threads    int
-	partSize   int
-	ufstr      string
-	fstr       string
+	Location tg.InputFileLocationClass
+	Size     int64
+	msg      *tele.Message
+	ufstr    string
+	fstr     string
 }
 
 func NewTgDl(location tg.InputFileLocationClass, size int64, msg *tele.Message, tInfo *types.TransferInfo) *TgDownload {
@@ -41,9 +37,6 @@ func NewTgDl(location tg.InputFileLocationClass, size int64, msg *tele.Message, 
 		Location:     location,
 		Size:         size,
 		msg:          msg,
-		downloader:   downloader.NewDownloader(),
-		threads:      4,
-		partSize:     0,
 		ufstr:        conf.UnfinishedProgressStr,
 		fstr:         conf.FinishedProgressStr,
 	}
@@ -153,16 +146,21 @@ func (dl *TgDownload) Start() error {
 		}
 	}
 
-	// call the downloader with your progressFunc
+	// telegram.Client.Download (gotd v0.167+) sends file parts through the
+	// client's file-DC pool: media-only DC addresses where listed (no
+	// ~5 MiB/s cap of the regular addresses), following FILE_MIGRATE to the
+	// file's DC, with the pool size as the default thread count.
+	// NOTE: Client is *gotgproto.Client, which embeds *telegram.Client.
+	builder := telegram.Client.Download(dl.Location)
+
+	// call the downloader with your progressFunc (0 threads = keep the
+	// builder default, i.e. the file pool size)
 	err := DownloadParallel(
 		ctx,
-		dl.downloader,
-		ctx.Raw,
-		dl.Location,
+		builder,
 		dl.Size,
 		dl.Path,
-		dl.threads,
-		dl.partSize,
+		0,
 		progressFunc,
 	)
 

@@ -442,7 +442,7 @@ func extractFromTarXz(tarXzPath, binDir string, targets []string) error {
 // the current platform and installs it into binDir (creating binDir if needed).
 // If the target binary already exists (non-empty) this is a no-op.
 func InstallMediaInfo(ctx context.Context, binDir string) (string, error) {
-	baseURL := "https://github.com/Nubuki-all/MediainfoCli-Static/releases/download/latest/"
+	baseURL := "https://github.com/pah-0/MediainfoCli-Static/releases/download/latest/"
 	baseURLW := "https://mediaarea.net/download/binary/mediainfo/25.09/MediaInfo_CLI_25.09_"
 
 	goos := runtime.GOOS
@@ -587,7 +587,7 @@ func InstallMediaInfo(ctx context.Context, binDir string) (string, error) {
 // the current platform and installs it into binDir (creating binDir if needed).
 // If the target binary already exists (non-empty) this is a no-op.
 func InstallAnitomy(ctx context.Context, binDir string) (string, error) {
-	baseURL := "https://github.com/Nubuki-all/binary-builder/releases/download/anitomy/"
+	baseURL := "https://github.com/pah-0/binary-builder/releases/download/anitomy/"
 	goos := runtime.GOOS
 	goarch := runtime.GOARCH
 

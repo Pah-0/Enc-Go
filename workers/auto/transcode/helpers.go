@@ -163,7 +163,7 @@ func sendBanner(fchannel int64, fmsgID int, fbanner bool) *tele.Message {
 	if fmsgID != 0 {
 		ID := constant.TDLibPeerID(fchannel)
 		sendOpts.ReplyMarkup = markup.InlineKeyboard(
-			markup.Row(
+			markup.InlineButtonRow(
 				markup.URL(
 					"Status",
 					fmt.Sprintf("https://t.me/c/%d/%d", ID.ToPlain(), fmsgID),

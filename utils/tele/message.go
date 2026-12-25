@@ -8,7 +8,6 @@ import (
 
 	"github.com/celestix/gotgproto/ext"
 	gp "github.com/celestix/gotgproto/types"
-	"github.com/gotd/td/telegram/uploader"
 	"github.com/gotd/td/tg"
 
 	// "enc/config"
@@ -360,7 +359,10 @@ func (m *Message) UploadDoc(uploadOptions *UploadOptions) (*Message, error) {
 	bytes := uploadOptions.Bytes
 	name := uploadOptions.Name
 	path := uploadOptions.Path
-	uClient := uploader.NewUploader(ctx.Raw)
+	// Client.Uploader (gotd v0.167+): pooled upload connections instead of
+	// everything over the primary connection (see workers/uploaders).
+	// telegram.Client here is *gotgproto.Client embedding *telegram.Client.
+	uClient := telegram.Client.Uploader()
 	if path != "" {
 		name = filepath.Base(path)
 		file, err = uClient.FromPath(ctx, path)

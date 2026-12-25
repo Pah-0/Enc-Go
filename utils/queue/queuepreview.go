@@ -170,11 +170,11 @@ func (qp *QueuePreview) update() (err error) {
 	if msg.Len() == 0 {
 		return nil
 	}
-	var buttonRows []tg.KeyboardButtonRow
+	var buttonRows []tg.KeyboardInlineButtonRow
 	if (total - 1) > qp.limit {
 		buttonRows = append(
 			buttonRows,
-			markup.Row(
+			markup.InlineButtonRow(
 				markup.Callback(
 					"<<",
 					[]byte(CallbackData+" prev"),
@@ -200,7 +200,7 @@ func (qp *QueuePreview) update() (err error) {
 	qp.prevMsg = txt
 	buttonRows = append(
 		buttonRows,
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Close",
 				[]byte(CallbackData+" close"),

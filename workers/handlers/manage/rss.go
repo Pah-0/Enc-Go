@@ -270,7 +270,7 @@ func subRss(msg *tele.Message, args string) error {
 			"",
 		),
 	)
-	txt += "\nLink:- <code>" + feed.Items[0].Link + "</code>"
+	txt += "\nLink:- <code>" + rssmonitor.ItemLink(feed.Items[0]) + "</code>"
 	bot.RSSDictMutex.Lock()
 	bot.RSSDict[title] = &types.FeedData{
 		Link:      link,
@@ -561,7 +561,7 @@ func getRss(msg *tele.Message, args string) error {
 				"",
 			),
 		)
-		fmt.Fprintf(&sb, "<b>Link: </b><code>%s</code>\n\n", entry.Link)
+		fmt.Fprintf(&sb, "<b>Link: </b><code>%s</code>\n\n", rssmonitor.ItemLink(entry))
 	}
 	for _, txt := range utils.SplitText(sb.String(), "\n\n", false) {
 		recMsg, err = recMsg.Reply(txt, &tele.ReplyOptions{HTMLParseMode: true})

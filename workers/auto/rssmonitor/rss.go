@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -357,14 +358,87 @@ func collectFeedTasks(title string, data *types.FeedData, items []*gofeed.Item) 
 	return feedTasks
 }
 
-// ItemLink returns the link the monitor tracks for a feed item: the second
-// link when there are several (e.g. the torrent rather than the page).
-// Anything storing LastFeed must use this so the seen-check matches.
+// ItemLink returns the link the monitor tracks for a feed item and passes
+// to the feed's command. Anything storing LastFeed must use this so the
+// seen-check matches.
+//
+// Precedence, chosen so feeds that work today keep returning the exact
+// same link (their stored LastFeed stays valid):
+//
+//  1. Links[1] when it already is a torrent/magnet — the existing
+//     behaviour for feeds carrying the torrent as their second link.
+//  2. A torrent <enclosure> (or <media:content>) — feeds like ACG.RIP put
+//     the page in <link> and the .torrent file only in the enclosure:
+//     <enclosure url="https://acg.rip/t/123.torrent" type="application/x-bittorrent"/>
+//     Only enclosures that clearly are torrents qualify, so e.g. a podcast
+//     mp3 or thumbnail enclosure never hijacks the item link.
+//  3. Links[1] when there are several links (previous behaviour for
+//     non-torrent second links).
+//  4. The item's <link>.
 func ItemLink(item *gofeed.Item) string {
+	if item == nil {
+		return ""
+	}
+	if len(item.Links) > 1 && isTorrentLink(item.Links[1], "") {
+		return item.Links[1]
+	}
+	if url := torrentEnclosure(item); url != "" {
+		return url
+	}
 	if len(item.Links) > 1 {
 		return item.Links[1]
 	}
 	return item.Link
+}
+
+// torrentEnclosure returns the item's torrent download url from its
+// enclosures, or from a <media:content>-style extension element, or ""
+// when the item carries no torrent enclosure.
+func torrentEnclosure(item *gofeed.Item) string {
+	for _, enc := range item.Enclosures {
+		if enc == nil || strings.TrimSpace(enc.URL) == "" {
+			continue
+		}
+		if isTorrentLink(enc.URL, enc.Type) {
+			return enc.URL
+		}
+	}
+	// Some feeds carry the torrent only in <media:content url="...">,
+	// which gofeed exposes as an extension (namespace -> element -> attrs).
+	// Go map order is random, so walk namespaces sorted for determinism.
+	namespaces := make([]string, 0, len(item.Extensions))
+	for ns := range item.Extensions {
+		namespaces = append(namespaces, ns)
+	}
+	slices.Sort(namespaces)
+	for _, ns := range namespaces {
+		for _, node := range item.Extensions[ns]["content"] {
+			if url := node.Attrs["url"]; url != "" && isTorrentLink(url, node.Attrs["type"]) {
+				return url
+			}
+		}
+	}
+	return ""
+}
+
+// isTorrentLink reports whether a url (with its optional mime type) clearly
+// identifies a torrent: a magnet link, a .torrent file url (query string
+// allowed), or a bittorrent mime type regardless of the url shape.
+func isTorrentLink(rawURL, mimeType string) bool {
+	if strings.Contains(strings.ToLower(mimeType), "bittorrent") {
+		return true
+	}
+	u := strings.TrimSpace(rawURL)
+	if strings.HasPrefix(strings.ToLower(u), "magnet:") {
+		return true
+	}
+	path := u
+	if parsed, err := url.Parse(u); err == nil && parsed.Path != "" {
+		path = parsed.Path
+	} else if i := strings.IndexAny(path, "?#"); i >= 0 {
+		path = path[:i]
+	}
+	return strings.HasSuffix(strings.ToLower(path), ".torrent")
 }
 
 // ----- Public helper to schedule RSS -----

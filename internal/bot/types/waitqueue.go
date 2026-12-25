@@ -148,8 +148,8 @@ func (q *WaitQueue) WaitForTurn(ctx context.Context, turnID string, msg *tele.Me
 		}
 		q.mu.Unlock()
 	}()
-	buttonRows := []tg.KeyboardButtonRow{
-		markup.Row(
+	buttonRows := []tg.KeyboardInlineButtonRow{
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Cancel",
 				[]byte(q.callBackData+" "+turnID),

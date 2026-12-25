@@ -194,11 +194,11 @@ func (bp *BatchPreview) Update() (err error) {
 	if msg.Len() == 0 {
 		return nil
 	}
-	var buttonRows []tg.KeyboardButtonRow
+	var buttonRows []tg.KeyboardInlineButtonRow
 	if total > bp.limit {
 		buttonRows = append(
 			buttonRows,
-			markup.Row(
+			markup.InlineButtonRow(
 				markup.Callback(
 					"<<",
 					[]byte(CallbackData+" prev"),
@@ -222,7 +222,7 @@ func (bp *BatchPreview) Update() (err error) {
 	}
 	buttonRows = append(
 		buttonRows,
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				parseBtn,
 				[]byte(CallbackData+" parse"),
@@ -232,7 +232,7 @@ func (bp *BatchPreview) Update() (err error) {
 				[]byte(CallbackData+" done"),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Cancel",
 				[]byte(CallbackData+" cancel"),

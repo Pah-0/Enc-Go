@@ -46,7 +46,6 @@ type TgUpload struct {
 	caption  string
 	thumb    string
 	action   string
-	threads  int
 	bytes    []byte
 }
 
@@ -59,18 +58,27 @@ func NewTgUl(name, caption, thumb string, forceDocument bool, msg, reply *tele.M
 		caption:      caption,
 		reply:        reply,
 		thumb:        thumb,
-		threads:      3,
-		upload:       uploader.NewUploader(telegram.Client.API()),
-		forceDoc:     forceDocument,
-		ufstr:        conf.UnfinishedProgressStr,
-		fstr:         conf.FinishedProgressStr,
+		// Client.Uploader (gotd v0.167+) sends parts over a pool of upload
+		// connections to the home DC (8 by default, Options.UploadPoolSize),
+		// one part per connection — like Telegram Desktop. A plain
+		// NewUploader(Client.API()) all goes over the primary connection,
+		// where Telegram may close it with transport error -429 once a few
+		// MiB are in flight. Client is *gotgproto.Client embedding
+		// *telegram.Client, so Uploader() is promoted.
+		upload:   telegram.Client.Uploader(),
+		forceDoc: forceDocument,
+		ufstr:    conf.UnfinishedProgressStr,
+		fstr:     conf.FinishedProgressStr,
 	}
 }
 
 func (ul *TgUpload) Start() (err error) {
 	// configure
 	_ = ul.upload.WithProgress(ul)
-	_ = ul.upload.WithThreads(ul.threads)
+	// No WithThreads: Client.Uploader already sets the thread count to the
+	// upload pool size, so parts use the whole pool instead of one
+	// connection. Part size stays 512 KiB (also the automatic size for big
+	// files), so up to pool-size parts are in flight across the pool.
 	_ = ul.upload.WithPartSize(524288)
 	ul.action = "upload"
 	asDoc := config.Conf.UploadAsDoc
@@ -330,7 +338,7 @@ func (ul *TgUpload) getThumbWithDuration(ctx context.Context, ext string) (thumb
 		logger.Warn("Could not get video thumbnail!")
 		return thumb, dur
 	}
-	uClient := uploader.NewUploader(telegram.Client.API())
+	uClient := telegram.Client.Uploader()
 	thumb, err = uClient.FromPath(ctx, thumbPath)
 	if err != nil {
 		logger.Error("Uploading thumbnail to telegram server failed with: ", err)
@@ -343,7 +351,7 @@ func (ul *TgUpload) uploadThumbnail(ctx context.Context) (thumb tg.InputFileClas
 	if ul.thumb == "" {
 		return thumb
 	}
-	uClient := uploader.NewUploader(telegram.Client.API())
+	uClient := telegram.Client.Uploader()
 	thumb, err := uClient.FromPath(ctx, ul.thumb)
 	if err != nil {
 		logger.Error("Uploading thumbnail to telegram server failed with: ", err)

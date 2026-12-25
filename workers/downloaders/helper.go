@@ -15,7 +15,6 @@ import (
 	qbit "github.com/autobrr/go-qbittorrent"
 	"github.com/google/uuid"
 	"github.com/gotd/td/telegram/downloader"
-	"github.com/gotd/td/tg"
 	"github.com/lrstanley/go-ytdlp"
 	"github.com/siku2/arigo"
 
@@ -110,11 +109,12 @@ func (p *progressWriterAt) WriteAt(b []byte, off int64) (int, error) {
 // ================= download helpers (examples) ======================
 
 // DownloadStream downloads using sequential Stream mode.
-// `d` is a downloader.Downloader, `client` must satisfy downloader.Client
-// `loc` is the tg.InputFileLocationClass you supply (can be built via BuildInputFileLocation)
-func DownloadStream(ctx context.Context, d *downloader.Downloader, client downloader.Client, loc tg.InputFileLocationClass, size int64, outPath string, cb ProgressFunc) error {
-	if d == nil || client == nil || loc == nil {
-		return errors.New("missing downloader/client/loc")
+// `builder` is a downloader.Builder, ideally from telegram.Client.Download
+// so file parts go through the media-only file-DC pools (gotd v0.167+)
+// instead of the rate-limited primary connection.
+func DownloadStream(ctx context.Context, builder *downloader.Builder, size int64, outPath string, cb ProgressFunc) error {
+	if builder == nil {
+		return errors.New("missing downloader builder")
 	}
 	// Build destination file
 	dirPath := filepath.Dir(outPath)
@@ -130,18 +130,20 @@ func DownloadStream(ctx context.Context, d *downloader.Downloader, client downlo
 
 	pw := NewProgressWriter(outFile, size, cb)
 
-	builder := d.Download(client, loc)
 	// Stream writes sequentially into pw
 	_, err = builder.Stream(ctx, pw)
 	return err
 }
 
 // DownloadParallel uses Parallel download (concurrent parts).
-// threads: number of concurrent workers (builder.WithThreads(threads))
-// partSize: optional; if 0 uses downloader defaults.
-func DownloadParallel(ctx context.Context, d *downloader.Downloader, client downloader.Client, loc tg.InputFileLocationClass, size int64, outPath string, threads int, partSize int, cb ProgressFunc) error {
-	if d == nil || client == nil || loc == nil {
-		return errors.New("missing downloader/client/loc")
+// threads: number of concurrent workers (builder.WithThreads(threads));
+// if 0, the builder's own default is kept — telegram.Client.Download
+// already sets it to the file pool size (media-only DC pool, gotd v0.167+).
+// Part size is a Downloader setting (512 KiB by default), not a Builder one,
+// so it is no longer configurable here.
+func DownloadParallel(ctx context.Context, builder *downloader.Builder, size int64, outPath string, threads int, cb ProgressFunc) error {
+	if builder == nil {
+		return errors.New("missing downloader builder")
 	}
 	// prepare file for random writes
 	dirPath := filepath.Dir(outPath)
@@ -160,11 +162,6 @@ func DownloadParallel(ctx context.Context, d *downloader.Downloader, client down
 
 	pwa := NewProgressWriterAt(f, size, cb)
 
-	if partSize > 0 {
-		d = d.WithPartSize(partSize)
-	}
-
-	builder := d.Download(client, loc)
 	if threads > 0 {
 		builder = builder.WithThreads(threads)
 	}

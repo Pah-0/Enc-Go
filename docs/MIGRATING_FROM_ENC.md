@@ -1,6 +1,6 @@
 # Migrating from Enc to Enc-Go
 
-[Enc](https://github.com/Nubuki-all/Enc), the Python bot, is no longer maintained. Enc-Go is its rewrite in Go and its replacement. Most settings and commands carry over, but a few things need attention. This guide lists all of them.
+[Enc](https://github.com/pah-0/Enc), the Python bot, is no longer maintained. Enc-Go is its rewrite in Go and its replacement. Most settings and commands carry over, but a few things need attention. This guide lists all of them.
 
 ## Before you start
 
@@ -11,7 +11,7 @@
 
 Enc-Go is a single executable. It downloads its own FFmpeg, aria2, qBittorrent-nox, MediaInfo, anitomy and yt-dlp into `.bin/` the first time it starts, so you don't need Enc's Python environment, `requirements.txt` or `run.sh`.
 
-- **Release binary:** download the executable for your platform from [releases](https://github.com/Nubuki-all/Enc-Go/releases) and run it from the directory holding your `.env`.
+- **Release binary:** download the executable for your platform from [releases](https://github.com/pah-0/Enc-Go/releases) and run it from the directory holding your `.env`.
 - **Docker:** `docker build . -t enc && docker run enc`, with your `.env` next to the `Dockerfile`.
 - **From source:** Go 1.26 or newer, `go build -o enc .`, then `./enc`.
 

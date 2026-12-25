@@ -209,7 +209,7 @@ func LoadConfig() error {
 	viper.SetDefault("TEMP_DIR", ".temp")
 	viper.SetDefault("UN_FINISHED_PROGRESS_STR", "🤍")
 	viper.SetDefault("UPLOAD_AS_DOCUMENT", true)
-	viper.SetDefault("UPSTREAM_REPO", "Nubuki-all/Enc-Go")
+	viper.SetDefault("UPSTREAM_REPO", "pah-0/Enc-Go")
 	viper.SetDefault("USE_ANILIST", true)
 	viper.SetDefault("USE_CAPTION", true)
 	viper.SetDefault("WORKERS", 2)

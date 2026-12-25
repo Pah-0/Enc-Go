@@ -68,30 +68,17 @@ func Start(ctx *ext.Context, update *ext.Update, msg *tele.Message) error {
 	} else {
 		outMsg = msg2
 	}
-	replyMarkup := &tg.ReplyInlineMarkup{
-		Rows: []tg.KeyboardButtonRow{
-			{
-				Buttons: []tg.KeyboardButtonClass{
-					&tg.KeyboardButtonCallback{
-						Text: "Help",
-						Data: []byte("ihelp"),
-					},
-				},
-			},
-			{
-				Buttons: []tg.KeyboardButtonClass{
-					&tg.KeyboardButtonURL{
-						Text: "Source Code",
-						URL:  "https://github.com/Nubuki-all/Enc-Go",
-					},
-					&tg.KeyboardButtonURL{
-						Text: "Developer",
-						URL:  "https://t.me/Col_serra",
-					},
-				},
-			},
-		},
-	}
+	// td v0.167+: inline rows are tg.KeyboardInlineButtonRow; use the
+	// markup helpers instead of the removed KeyboardButtonCallback/URL types.
+	replyMarkup := markup.InlineKeyboard(
+		markup.InlineButtonRow(
+			markup.Callback("Help", []byte("ihelp")),
+		),
+		markup.InlineButtonRow(
+			markup.URL("Source Code", "https://github.com/pah-0/Enc-Go"),
+			markup.URL("Developer", "https://t.me/Col_serra"),
+		),
+	)
 	_, err := msg.Reply(
 		outMsg,
 		&tele.ReplyOptions{
@@ -124,13 +111,13 @@ func Help(ctx *ext.Context, update *ext.Update, query *tele.CallbackQuery) error
 		"-Due to your custom Settings & hosting server bot may or may not take a long time to encode." +
 		"\n\nFor available commands click the Commands button below."
 	replyMarkup := markup.InlineKeyboard(
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Commands",
 				[]byte("icommands"),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"🔙 Back",
 				[]byte("iback"),
@@ -180,16 +167,16 @@ func StartBack(ctx *ext.Context, update *ext.Update, query *tele.CallbackQuery) 
 	}
 
 	replyMarkup := markup.InlineKeyboard(
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"Help",
 				[]byte("ihelp"),
 			),
 		),
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.URL(
 				"Source Code",
-				"https://github.com/Nubuki-all/Enc-Go",
+				"https://github.com/pah-0/Enc-Go",
 			),
 			markup.URL(
 				"Developer",
@@ -222,7 +209,7 @@ func Commands(ctx *ext.Context, update *ext.Update, query *tele.CallbackQuery) e
 	text := "```Commands\n" + bot.Commands + "```\n\nAll above commands accept '-h' / '--help' arguments to get more detailed help about each command."
 
 	replyMarkup := markup.InlineKeyboard(
-		markup.Row(
+		markup.InlineButtonRow(
 			markup.Callback(
 				"🔙 Back",
 				[]byte("ihelp"),

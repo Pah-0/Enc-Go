@@ -49,6 +49,11 @@ func InitClient() {
 		return nil
 	}
 
+	// NOTE (gotd v0.167+): gotgproto's ClientOpts does not pass through
+	// telegram.Options.FilePoolSize / UploadPoolSize / AllowCDN /
+	// DownloadScheduler, so the td defaults apply (file pool 4, upload
+	// pool 8, CDN off) — which is what Client.Download()/Uploader() use.
+	// Revisit when gotgproto exposes them.
 	Client, err = gotgproto.NewClient(
 		config.Conf.AppID,
 		config.Conf.APIHash,
