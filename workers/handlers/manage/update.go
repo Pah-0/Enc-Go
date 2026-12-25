@@ -64,7 +64,7 @@ func Update(ctx *ext.Context, update *ext.Update, msg *tele.Message, args string
 
 	dctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	asset, err := downloadLatest(dctx, exe)
+	_, err = downloadLatest(dctx, exe)
 	switch {
 	case errors.Is(err, errUpToDate):
 		_, _ = rMsg.EditText("`Already running the latest release.`")
@@ -74,13 +74,16 @@ func Update(ctx *ext.Context, update *ext.Update, msg *tele.Message, args string
 		return nil
 	}
 
-	rMsg, _ = rMsg.EditText("`Updated to " + asset + ", restarting…`")
+	// Don't name the asset/version here: asset is just the release file
+	// name (e.g. enc-linux-arm64-musl), not a version. The new process
+	// reports its real version on startup (see onRestart).
+	rMsg, _ = rMsg.EditText("`Updated, restarting…`")
 	downloaders.CleanAllQbit(ctx)
 	db.SaveAll(ctx)
 	if bot.Aria2Client != nil {
 		bot.Aria2Client.Close() //nolint:errcheck
 	}
-	if err := utils.Restart(msg.ChatID, rMsg.ID, config.Rconf.Detached); err != nil {
+	if err := utils.RestartAfterUpdate(msg.ChatID, rMsg.ID, config.Rconf.Detached); err != nil {
 		_, _ = rMsg.EditText("**Updated, but the restart failed:** " + err.Error())
 	}
 	return nil

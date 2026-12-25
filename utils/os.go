@@ -349,12 +349,23 @@ func PosInStream(file, lang1, lang2, mode string) (aPos, sPos int) {
 // Restart current process
 // returns only on error
 func Restart(chatID int64, msgID int, detached bool) error {
+	return restartWithMode("restart", chatID, msgID, detached)
+}
+
+// RestartAfterUpdate is Restart for a self-update: the new process gets
+// argv[1] == "update" so its startup message reports the new version
+// instead of "Restarted!".
+func RestartAfterUpdate(chatID int64, msgID int, detached bool) error {
+	return restartWithMode("update", chatID, msgID, detached)
+}
+
+func restartWithMode(mode string, chatID int64, msgID int, detached bool) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
 	id := fmt.Sprintf("%d:%d", chatID, msgID)
-	argv := []string{"restart", id}
+	argv := []string{mode, id}
 	if detached {
 		argv = append(argv, "--detached")
 		cmd := exec.Command(exe, argv...)

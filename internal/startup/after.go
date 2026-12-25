@@ -66,7 +66,7 @@ func Finalize(ctx context.Context) {
 		_ = utils.Restart(0, 0, true)
 	}
 
-	if len(os.Args) >= 3 && os.Args[1] == "restart" {
+	if len(os.Args) >= 3 && (os.Args[1] == "restart" || os.Args[1] == "update") {
 		if err := onRestart(); err != nil {
 			logger.WarnW("onRestart failed", zap.Error(err))
 		}
@@ -309,13 +309,10 @@ func onRestart() error {
 	var msg string
 	if cmd == "restart" {
 		msg = "**Restarted!**"
-	} else if strings.HasPrefix(cmd, "update") {
-		fields := strings.Split(cmd, " ")
-		if len(fields) > 1 && fields[1] == "True" {
-			msg = "**Updated to:** `" + bot.Version + "`"
-		} else {
-			msg = "**No major update found, but restarted!**"
-		}
+	} else if cmd == "update" {
+		// Only reached when Update() replaced the binary and restarted via
+		// utils.RestartAfterUpdate, so bot.Version is the new binary's.
+		msg = "**Updated to:** `" + bot.Version + "`"
 	} else {
 		return nil
 	}
