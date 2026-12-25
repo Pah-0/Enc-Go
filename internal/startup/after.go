@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
@@ -306,13 +307,37 @@ func onRestart() error {
 		return nil
 	}
 
+	// RestartAfterUpdate passes the old binary's version as the first
+	// non-flag arg after the chat:msg id.
+	var oldVersion string
+	for _, a := range os.Args[3:] {
+		if !strings.HasPrefix(a, "--") {
+			oldVersion = a
+			break
+		}
+	}
+
 	var msg string
 	if cmd == "restart" {
 		msg = "**Restarted!**"
 	} else if cmd == "update" {
 		// Only reached when Update() replaced the binary and restarted via
 		// utils.RestartAfterUpdate, so bot.Version is the new binary's.
-		msg = "**Updated to:** `" + bot.Version + "`"
+		// If the version didn't change (update between builds of the same
+		// release), say the commit sha instead of the same version.
+		switch {
+		case oldVersion != "" && oldVersion == bot.Version:
+			if rev := buildRevision(); rev != "" {
+				if len(rev) > 7 {
+					rev = rev[:7]
+				}
+				msg = "**Updated to commit:** `" + rev + "`"
+			} else {
+				msg = "**Updated!**"
+			}
+		default:
+			msg = "**Updated to:** `" + bot.Version + "`"
+		}
 	} else {
 		return nil
 	}
@@ -322,6 +347,22 @@ func onRestart() error {
 		msg,
 	)
 	return err
+}
+
+// buildRevision returns the VCS commit this binary was built from,
+// embedded by the Go toolchain for builds in a git checkout (CI builds
+// included), or "" when unavailable (e.g. built from a tarball).
+func buildRevision() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	for _, s := range info.Settings {
+		if s.Key == "vcs.revision" {
+			return s.Value
+		}
+	}
+	return ""
 }
 
 // onTermination sends a farewell and cleans up

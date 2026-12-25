@@ -83,7 +83,7 @@ func Update(ctx *ext.Context, update *ext.Update, msg *tele.Message, args string
 	if bot.Aria2Client != nil {
 		bot.Aria2Client.Close() //nolint:errcheck
 	}
-	if err := utils.RestartAfterUpdate(msg.ChatID, rMsg.ID, config.Rconf.Detached); err != nil {
+	if err := utils.RestartAfterUpdate(msg.ChatID, rMsg.ID, config.Rconf.Detached, bot.Version); err != nil {
 		_, _ = rMsg.EditText("**Updated, but the restart failed:** " + err.Error())
 	}
 	return nil
