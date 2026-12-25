@@ -53,38 +53,64 @@ func TestItemLink(t *testing.T) {
 		{"second link is a magnet", &gofeed.Item{Link: page, Links: []string{page, magnet}}, magnet},
 
 		// ACG.RIP style: page in <link>, torrent only in the enclosure.
-		{"torrent enclosure", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc(torrent, "application/x-bittorrent")}}, torrent},
-		{"image enclosure skipped before torrent", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc("https://example.com/p.jpg", "image/jpeg"), enc(torrent, "application/x-bittorrent")}}, torrent},
-		{"torrent enclosure by type, url without suffix", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc("https://nyaa.si/download/1752639", "application/x-bittorrent")}}, "https://nyaa.si/download/1752639"},
-		{"torrent enclosure with query string", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc(torrent+"?passkey=abc", "")}}, torrent + "?passkey=abc"},
-		{"torrent enclosure uppercase suffix", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc("https://example.com/F.TORRENT", "")}}, "https://example.com/F.TORRENT"},
-		{"magnet enclosure", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc(magnet, "application/x-bittorrent")}}, magnet},
-		{"nil and empty enclosures skipped", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{nil, enc("", ""), enc(torrent, "")}}, torrent},
-		{"torrent enclosure beats a non-torrent second link", &gofeed.Item{Link: page, Links: []string{page, "https://acg.rip/t/370555#comments"},
-			Enclosures: []*gofeed.Enclosure{enc(torrent, "application/x-bittorrent")}}, torrent},
-		{"media:content torrent extension", &gofeed.Item{Link: page, Links: []string{page},
+		{"torrent enclosure", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc(torrent, "application/x-bittorrent")},
+		}, torrent},
+		{"image enclosure skipped before torrent", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc("https://example.com/p.jpg", "image/jpeg"), enc(torrent, "application/x-bittorrent")},
+		}, torrent},
+		{"torrent enclosure by type, url without suffix", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc("https://nyaa.si/download/1752639", "application/x-bittorrent")},
+		}, "https://nyaa.si/download/1752639"},
+		{"torrent enclosure with query string", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc(torrent+"?passkey=abc", "")},
+		}, torrent + "?passkey=abc"},
+		{"torrent enclosure uppercase suffix", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc("https://example.com/F.TORRENT", "")},
+		}, "https://example.com/F.TORRENT"},
+		{"magnet enclosure", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc(magnet, "application/x-bittorrent")},
+		}, magnet},
+		{"nil and empty enclosures skipped", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{nil, enc("", ""), enc(torrent, "")},
+		}, torrent},
+		{"torrent enclosure beats a non-torrent second link", &gofeed.Item{
+			Link: page, Links: []string{page, "https://acg.rip/t/370555#comments"},
+			Enclosures: []*gofeed.Enclosure{enc(torrent, "application/x-bittorrent")},
+		}, torrent},
+		{"media:content torrent extension", &gofeed.Item{
+			Link: page, Links: []string{page},
 			Extensions: ext.Extensions{"media": {"content": {
 				{Name: "content", Attrs: map[string]string{"url": torrent, "fileSize": "615453696"}},
-			}}}}, torrent},
+			}}},
+		}, torrent},
 
 		// Feeds that work today must keep returning the same link.
-		{"torrent second link beats torrent enclosure", &gofeed.Item{Link: page, Links: []string{page, magnet},
-			Enclosures: []*gofeed.Enclosure{enc(torrent, "application/x-bittorrent")}}, magnet},
-		{"non-torrent enclosure ignored", &gofeed.Item{Link: page, Links: []string{page},
-			Enclosures: []*gofeed.Enclosure{enc("https://example.com/ep1.mp3", "audio/mpeg")}}, page},
-		{"non-torrent enclosure ignored with second link", &gofeed.Item{Link: page, Links: []string{page, directMK},
-			Enclosures: []*gofeed.Enclosure{enc("https://example.com/thumb.jpg", "image/jpeg")}}, directMK},
-		{"media:content image ignored", &gofeed.Item{Link: page, Links: []string{page},
+		{"torrent second link beats torrent enclosure", &gofeed.Item{
+			Link: page, Links: []string{page, magnet},
+			Enclosures: []*gofeed.Enclosure{enc(torrent, "application/x-bittorrent")},
+		}, magnet},
+		{"non-torrent enclosure ignored", &gofeed.Item{
+			Link: page, Links: []string{page},
+			Enclosures: []*gofeed.Enclosure{enc("https://example.com/ep1.mp3", "audio/mpeg")},
+		}, page},
+		{"non-torrent enclosure ignored with second link", &gofeed.Item{
+			Link: page, Links: []string{page, directMK},
+			Enclosures: []*gofeed.Enclosure{enc("https://example.com/thumb.jpg", "image/jpeg")},
+		}, directMK},
+		{"media:content image ignored", &gofeed.Item{
+			Link: page, Links: []string{page},
 			Extensions: ext.Extensions{"media": {"content": {
 				{Name: "content", Attrs: map[string]string{"url": "https://example.com/p.jpg", "type": "image/jpeg"}},
-			}}}}, page},
+			}}},
+		}, page},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
